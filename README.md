@@ -1,0 +1,9 @@
+# DevOps with Kubernetes 2026
+
+University of Helsinki - DevOps with Kubernetes
+
+## Chapter 2 - Kubernetes basics
+
+### Exercises
+
+- [1.1](https://github.com/zhoulei0201/devops-with-kubernetes/tree/1.1/log_output)
