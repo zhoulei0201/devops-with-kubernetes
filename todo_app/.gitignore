@@ -1,0 +1,4 @@
+build/
+todo-app
+compile_commands.json
+.DS_Store
