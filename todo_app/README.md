@@ -21,13 +21,13 @@ PORT=3000 ./build/todo-app
 ## Build Docker Image（建立映像檔）
 
 ```bash
-docker build -t todo-app:1.2 .
+docker build -t todo-app:1.5 .
 ```
 
 ## Run Container（執行容器）
 
 ```bash
-docker run --rm -e PORT=3000 todo-app:1.2
+docker run --rm -e PORT=3000 todo-app:1.5
 ```
 
 ## Deploy to Kubernetes（宣告式部署）
@@ -63,3 +63,26 @@ kubectl logs deployment/todo-app
 ```bash
 kubectl delete -f manifests/deployment.yaml
 ```
+## HTTP Endpoint
+
+目前支援 GET /，回傳簡單的 HTML 網頁。
+
+## Port Forwarding（連接埠轉發）
+
+部署應用程式：
+
+```bash
+kubectl apply -f manifests/deployment.yaml
+```
+
+將本機 Port 3004 轉發至 Pod 的 Port 3000：
+
+```bash
+kubectl port-forward deployment/todo-app 3004:3000
+```
+
+使用瀏覽器開啟：
+
+http://localhost:3004
+
+預期顯示 Todo App 網頁。
