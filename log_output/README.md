@@ -50,3 +50,20 @@ kubectl delete -f manifests/deployment.yaml
 
 重新整理網頁時，Timestamp 會改變，
 Random String 在同一個 Process 中維持不變。
+
+## Shared Ingress
+
+Exercise 1.9 新增 Ping-pong Application。
+
+在 Repository 根目錄執行：
+
+    kubectl delete ingress todo-app-ingress --ignore-not-found
+    kubectl apply -f ping_pong/manifests/
+    kubectl apply -f log_output/manifests/
+
+Routing Rules:
+
+- / → log-output-svc:2345
+- /pingpong → ping-pong-svc:2345
+
+兩個 Application 共用同一個 Ingress。

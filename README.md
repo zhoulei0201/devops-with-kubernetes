@@ -17,3 +17,5 @@ University of Helsinki - DevOps with Kubernetes
 - [1.7](https://github.com/zhoulei0201/devops-with-kubernetes/tree/1.7/log_output)
 
 - [1.8](https://github.com/zhoulei0201/devops-with-kubernetes/tree/1.8/todo_app)
+
+- [1.9](https://github.com/zhoulei0201/devops-with-kubernetes/tree/1.9/ping_pong) ([Log Output](https://github.com/zhoulei0201/devops-with-kubernetes/tree/1.9/log_output))
