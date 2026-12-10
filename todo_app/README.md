@@ -86,7 +86,7 @@ kubectl port-forward deployment/todo-app 3004:3000
 http://localhost:3004
 
 預期顯示 Todo App 網頁。
-## NodePort Service
+## NodePort Service（Exercise 1.6 舊版）
 
 部署應用程式：
 
@@ -100,3 +100,26 @@ http://localhost:3004
 - Target Port: 3000
 
 需事先設定 k3d 的 8082:30080 Port Mapping。
+
+## Ingress Access
+
+目前版本使用 ClusterIP Service 與 Ingress，
+取代原本的 NodePort Service。
+
+部署應用程式：
+
+    kubectl apply -f manifests/
+
+瀏覽器開啟：http://localhost:8081
+
+網路架構：
+
+- Host Port: 8081
+- Ingress Controller: Traefik
+- Ingress Path: /
+- Service Type: ClusterIP
+- Service Port: 1234
+- Target Port: 3000
+
+需事先設定 k3d 的 8081:80 Port Mapping，
+並確保沒有其他 Ingress 使用相同的根路徑。
