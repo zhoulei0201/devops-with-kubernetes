@@ -86,3 +86,17 @@ kubectl port-forward deployment/todo-app 3004:3000
 http://localhost:3004
 
 預期顯示 Todo App 網頁。
+## NodePort Service
+
+部署應用程式：
+
+    kubectl apply -f manifests/
+
+瀏覽器開啟：http://localhost:8082
+
+- Host Port: 8082
+- NodePort: 30080
+- Service Port: 1234
+- Target Port: 3000
+
+需事先設定 k3d 的 8082:30080 Port Mapping。
