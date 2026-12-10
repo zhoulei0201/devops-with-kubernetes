@@ -12,6 +12,21 @@ spec:
       labels:
         app: log-output
     spec:
+      volumes:
+        - name: shared-logs
+          emptyDir: {}
       containers:
-        - name: log-output
-          image: zhoulei40/log-output:1.7
+        - name: log-writer
+          image: zhoulei40/log-output:1.10
+          command: ["python", "-u", "writer.py"]
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /app/files
+        - name: log-reader
+          image: zhoulei40/log-output:1.10
+          command: ["python", "-u", "reader.py"]
+          ports:
+            - containerPort: 3000
+          volumeMounts:
+            - name: shared-logs
+              mountPath: /app/files

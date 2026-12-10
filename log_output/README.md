@@ -1,69 +1,61 @@
 # Log Output
 
-程式啟動時產生一個隨機 UUID，儲存在記憶體中，
-每隔五秒輸出 Timestamp 及相同的 UUID。
-## Build Docker Image
-```bash
-docker build -t log-output:1.1 .
-```
-## Run locally
-```bash
-docker run --rm log-output:1.1
-```
-## Deploy to Kubernetes
-```bash
-kubectl apply -f manifests/deployment.yaml
-```
-## View Logs
+## Exercise 1.10 — Even more services
 
-```bash
-kubectl logs -f deployment/log-output
-```
+同一個 Pod 包含兩個 Container，透過 emptyDir Volume 共享檔案。
 
-## Restart
-```bash
-kubectl rollout restart deployment/log-output
-kubectl rollout status deployment/log-output
-```
-## Delete Deployment
-```bash
-kubectl delete -f manifests/deployment.yaml
-```
-## External access with Ingress
+- log-writer：啟動時產生 UUID，每隔 5 秒將 Timestamp 與 UUID 追加至檔案。
+- log-reader：讀取共享檔案，透過 Port 3000 提供 HTTP GET Endpoint。
+- 共享檔案：/app/files/output.log
+- 兩個 Container 使用同一個 Image，分別執行 writer.py 與 reader.py。
 
-- 使用 Threading 保留每五秒輸出 Log 的功能。
-- 使用 Python HTTPServer 提供 GET Endpoint。
-- 使用 ClusterIP Service 與 Ingress 提供網路存取。
-
-部署應用程式：
-
-    kubectl apply -f manifests/
-
-查看 Logs：
-
-    kubectl logs -f deployment/log-output
-
-瀏覽器開啟：http://localhost:8081
-
-需事先設定 k3d 的 8081:80 Port Mapping，
-並確保沒有其他 Ingress 使用相同的根路徑。
-
-重新整理網頁時，Timestamp 會改變，
-Random String 在同一個 Process 中維持不變。
-
-## Shared Ingress
-
-Exercise 1.9 新增 Ping-pong Application。
+## Build and push
 
 在 Repository 根目錄執行：
 
-    kubectl delete ingress todo-app-ingress --ignore-not-found
+    docker build -t zhoulei40/log-output:1.10 ./log_output
+    docker push zhoulei40/log-output:1.10
+
+## Deploy
+
     kubectl apply -f ping_pong/manifests/
     kubectl apply -f log_output/manifests/
+    kubectl rollout status deployment/log-output
+    kubectl get pods -l app=log-output
 
-Routing Rules:
+預期 Log Output Pod 顯示 2/2 Running。
+
+## View logs
+
+    kubectl logs deployment/log-output -c log-writer --tail=5
+    kubectl logs deployment/log-output -c log-reader --tail=5
+
+## Verify shared file
+
+    kubectl exec deployment/log-output -c log-reader -- cat /app/files/output.log
+
+## HTTP access
+
+需事先設定 k3d 的 8081:80 Port Mapping，並避免其他 Ingress
+使用相同 Host 與根路徑。若先前部署過官方圖片範例，可移除其 Ingress：
+
+    kubectl delete ingress dwk-material-ingress --ignore-not-found
+
+Log Output 與 Ping-pong 共用 log-output-ingress：
 
 - / → log-output-svc:2345
 - /pingpong → ping-pong-svc:2345
 
-兩個 Application 共用同一個 Ingress。
+驗證：
+
+    curl -i http://localhost:8081/
+    curl http://localhost:8081/pingpong
+
+Log Output 應回傳 HTTP 200 與累積的 Log 內容。
+writer 每隔約 5 秒新增一行，同一次執行期間的 UUID 保持相同。
+
+## Storage lifecycle
+
+emptyDir 在同一個 Pod 內的 Container 重新啟動後仍會保留資料；
+Pod 被刪除並替換後，舊資料會消失。
+writer 程式重新啟動時會產生新的 UUID。
