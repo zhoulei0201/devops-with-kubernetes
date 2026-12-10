@@ -29,3 +29,24 @@ kubectl rollout status deployment/log-output
 ```bash
 kubectl delete -f manifests/deployment.yaml
 ```
+## External access with Ingress
+
+- 使用 Threading 保留每五秒輸出 Log 的功能。
+- 使用 Python HTTPServer 提供 GET Endpoint。
+- 使用 ClusterIP Service 與 Ingress 提供網路存取。
+
+部署應用程式：
+
+    kubectl apply -f manifests/
+
+查看 Logs：
+
+    kubectl logs -f deployment/log-output
+
+瀏覽器開啟：http://localhost:8081
+
+需事先設定 k3d 的 8081:80 Port Mapping，
+並確保沒有其他 Ingress 使用相同的根路徑。
+
+重新整理網頁時，Timestamp 會改變，
+Random String 在同一個 Process 中維持不變。
