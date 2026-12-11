@@ -145,3 +145,14 @@ Docker Image: zhoulei40/todo-app:1.12.1
 
 瀏覽器開啟：http://localhost:8081/
 
+
+## Todo UI
+
+- 新增文字輸入框，限制最多 140 個字元。
+- 新增 Send Button，目前尚未實作送出功能。
+- 顯示三筆 Hardcoded Todos。
+- 保留 Persistent Volume 圖片快取功能。
+
+Docker Image: zhoulei40/todo-app:1.13
+
+瀏覽器開啟：http://localhost:8081/

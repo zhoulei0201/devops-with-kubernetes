@@ -57,6 +57,17 @@ int main() {
                 <body>
                     <h1>Todo App</h1>
                     <img src="/image" width="500">
+                    <div>
+                        <input type="text" maxlength="140"
+                            placeholder="Enter a todo">
+                        <button type="button">Send</button>
+                    </div>
+                    
+                    <ul>
+                        <li>Learn Kubernetes</li>
+                        <li>Complete exercises</li>
+                        <li>Read a book</li>
+                    </ul>
                 </body>
             </html>
         )", "text/html");
