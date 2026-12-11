@@ -14,4 +14,14 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: zhoulei40/ping-pong:1.9
+          image: zhoulei40/ping-pong:1.11
+          volumeMounts:
+            - name: counter-storage
+              mountPath: /counter
+          env:
+            - name: COUNTER_FILE
+              value: /counter/counter.txt
+      volumes:
+        - name: counter-storage
+          persistentVolumeClaim:
+            claimName: pingpong-claim

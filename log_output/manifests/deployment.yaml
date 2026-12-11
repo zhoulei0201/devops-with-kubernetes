@@ -15,6 +15,9 @@ spec:
       volumes:
         - name: shared-logs
           emptyDir: {}
+        - name: counter-storage
+          persistentVolumeClaim:
+            claimName: pingpong-claim
       containers:
         - name: log-writer
           image: zhoulei40/log-output:1.10
@@ -23,10 +26,16 @@ spec:
             - name: shared-logs
               mountPath: /app/files
         - name: log-reader
-          image: zhoulei40/log-output:1.10
+          image: zhoulei40/log-output:1.11
           command: ["python", "-u", "reader.py"]
           ports:
             - containerPort: 3000
+          env:
+            - name: COUNTER_FILE
+              value: /counter/counter.txt
           volumeMounts:
             - name: shared-logs
               mountPath: /app/files
+            - name: counter-storage
+              mountPath: /counter
+              readOnly: true

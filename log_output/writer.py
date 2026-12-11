@@ -2,6 +2,17 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+import os
+from pathlib import Path
+
+COUNTER_FILE = Path(
+    os.getenv("COUNTER_FILE", "/data/counter.txt")
+)
+def read_counter():
+    try:
+        return int(COUNTER_FILE.read_text())
+    except FileNotFoundError:
+        return 0
 LOG_DIR = Path("/app/files")
 LOG_FILE = LOG_DIR / "output.log"
 random_string = str(uuid.uuid4())

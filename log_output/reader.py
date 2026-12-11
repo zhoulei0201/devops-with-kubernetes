@@ -1,12 +1,24 @@
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
+import os
+from pathlib import Path
 
+COUNTER_FILE = Path(
+    os.getenv("COUNTER_FILE", "/data/counter.txt")
+)
+def read_counter():
+    try:
+        return int(COUNTER_FILE.read_text())
+    except FileNotFoundError:
+        return 0
 LOG_FILE = Path("/app/files/output.log")
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         try:
             body = LOG_FILE.read_text(encoding="utf-8")
+            counter = read_counter()
+            body = f"{body.rstrip()}\nping / pongs: {counter}"
             status = 200
         except FileNotFoundError:
             body = "Waiting for the first log entry...\n"
