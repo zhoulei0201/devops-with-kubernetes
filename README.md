@@ -23,3 +23,5 @@ University of Helsinki - DevOps with Kubernetes
 - [1.10](https://github.com/zhoulei0201/devops-with-kubernetes/tree/1.10/log_output)
 
 - [1.11](https://github.com/zhoulei0201/devops-with-kubernetes/tree/1.11) - Persistent Volumes
+
+- [1.12](https://github.com/zhoulei0201/devops-with-kubernetes/tree/1.12/todo_app) - Image Cache

@@ -123,3 +123,25 @@ http://localhost:3004
 
 需事先設定 k3d 的 8081:80 Port Mapping，
 並確保沒有其他 Ingress 使用相同的根路徑。
+
+## Persistent Image Cache
+
+- 使用 curl 從 Lorem Picsum 下載圖片。
+- 使用 filesystem 檢查圖片的修改時間。
+- Cache TTL 為 10 分鐘。
+- 使用 Mutex 避免多個 Thread 同時更新圖片。
+- 使用暫存檔及 rename 安全替換圖片。
+- 使用 Persistent Volume 保留圖片快取。
+
+Docker Image: zhoulei40/todo-app:1.12.1
+
+部署方式（Repository 根目錄）：
+
+    docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/todo
+    kubectl apply -f storage/todo-pv.yaml
+    kubectl apply -f storage/todo-pvc.yaml
+    kubectl delete ingress log-output-ingress --ignore-not-found
+    kubectl apply -f todo_app/manifests/
+
+瀏覽器開啟：http://localhost:8081/
+
