@@ -28,3 +28,12 @@ Counter 儲存在 Memory，程式重啟時會歸零。
 
 Ping-pong 與 Log Output 共用 Ingress，
 透過不同的 HTTP Path 存取各自的 Service。
+
+## Exercise 2.1 — Connecting pods
+
+- 新增 GET /pings Endpoint。
+- 透過 HTTP 回傳目前的 Counter。
+- 將 Counter 改為記憶體儲存。
+- 移除 Persistent Volume 掛載。
+
+Docker Image: zhoulei40/ping-pong:2.1.1

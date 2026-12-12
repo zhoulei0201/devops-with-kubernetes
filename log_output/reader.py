@@ -1,16 +1,12 @@
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
-import os
-from pathlib import Path
+from urllib.request import urlopen
+from urllib.error import URLError
 
-COUNTER_FILE = Path(
-    os.getenv("COUNTER_FILE", "/data/counter.txt")
-)
 def read_counter():
-    try:
-        return int(COUNTER_FILE.read_text())
-    except FileNotFoundError:
-        return 0
+    with urlopen("http://ping-pong-svc:2345/pings",
+                 timeout=5) as response:
+        return int(response.read().decode("utf-8"))
 LOG_FILE = Path("/app/files/output.log")
 
 class Handler(BaseHTTPRequestHandler):
@@ -23,7 +19,9 @@ class Handler(BaseHTTPRequestHandler):
         except FileNotFoundError:
             body = "Waiting for the first log entry...\n"
             status = 503
-
+        except (URLError, TimeoutError):
+            body = "Ping-pong service unavailable\n"
+            status = 503
         data = body.encode("utf-8")
 
         self.send_response(status)

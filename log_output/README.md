@@ -59,3 +59,13 @@ writer 每隔約 5 秒新增一行，同一次執行期間的 UUID 保持相同�
 emptyDir 在同一個 Pod 內的 Container 重新啟動後仍會保留資料；
 Pod 被刪除並替換後，舊資料會消失。
 writer 程式重新啟動時會產生新的 UUID。
+
+## Exercise 2.1 — Connecting pods
+
+- 使用 urllib.request 發送 HTTP GET。
+- 透過 Kubernetes Service DNS 存取 Ping-pong。
+- 移除共享 Counter Volume。
+- 保留 Writer 與 Reader 的 emptyDir。
+- 新增 HTTP Timeout 與錯誤處理。
+
+Reader Image: zhoulei40/log-output:2.1
