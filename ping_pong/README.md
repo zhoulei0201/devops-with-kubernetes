@@ -37,3 +37,9 @@ Ping-pong 與 Log Output 共用 Ingress，
 - 移除 Persistent Volume 掛載。
 
 Docker Image: zhoulei40/ping-pong:2.1.1
+
+## Exercise 2.3 — Keep them separated
+
+- 將 Deployment 和 Service 移至 exercises Namespace。
+- 保留原本的 HTTP API。
+- 支援跨 Namespace 的 Service DNS 通訊。

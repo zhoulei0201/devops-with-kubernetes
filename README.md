@@ -31,3 +31,5 @@ University of Helsinki - DevOps with Kubernetes
 - [2.1](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.1) - Connecting pods
 
 - [2.2](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.2) - The project, step 8
+
+- [2.3](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.3) - Keep them separated

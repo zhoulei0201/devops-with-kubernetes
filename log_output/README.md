@@ -69,3 +69,9 @@ writer 程式重新啟動時會產生新的 UUID。
 - 新增 HTTP Timeout 與錯誤處理。
 
 Reader Image: zhoulei40/log-output:2.1
+
+## Exercise 2.3 — Keep them separated
+
+- 將 Deployment 和 Service 移至 exercises Namespace。
+- 透過 Service Name 與 Ping-pong 通訊。
+- 使用 kubens 管理預設 Namespace。
