@@ -166,3 +166,12 @@ Docker Image: zhoulei40/todo-app:1.13
 - 保留 Persistent Volume 圖片快取功能。
 
 Docker Image: zhoulei40/todo-app:2.2
+
+## Exercise 2.4 — The project, step 9
+
+- 建立 project Namespace。
+- 將 Deployment、Service、Ingress 移至 project。
+- 解除原本 PV 與 PVC 的綁定。
+- 使用 Retain 保留原本的儲存資料。
+- 透過 volumeName 將新 PVC 綁定至原本的 PV。
+- 驗證圖片快取與 Todo 功能正常運作。

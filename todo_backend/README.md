@@ -10,3 +10,9 @@
 - 使用 Kubernetes Deployment 和 ClusterIP Service。
 
 Docker Image: zhoulei40/todo-backend:2.2
+
+## Exercise 2.4 — The project, step 9
+
+- 將 Deployment 和 Service 移至 project Namespace。
+- 保留原本的 HTTP API 與 Docker Image。
+- 維持 Todo App 與 Backend 的內部 HTTP 通訊。

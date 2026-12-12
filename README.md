@@ -33,3 +33,5 @@ University of Helsinki - DevOps with Kubernetes
 - [2.2](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.2) - The project, step 8
 
 - [2.3](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.3) - Keep them separated
+
+- [2.4](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.4) - The project, step 9
