@@ -37,6 +37,43 @@ bool image_expired() {
 
     return now - last >= std::chrono::minutes(10);
 }
+std::string fetch_todos() {
+    httplib::Client cli("todo-backend-svc", 2345);
+
+    auto res = cli.Get("/todos");
+
+    if (res && res->status == 200) {
+        return res->body;
+    }
+
+    return "";
+}
+std::string escape_html(const std::string& text) {
+    std::string result;
+
+    for (char c : text) {
+        switch (c) {
+            case '&': result += "&amp;"; break;
+            case '<': result += "&lt;"; break;
+            case '>': result += "&gt;"; break;
+            default: result += c;
+        }
+    }
+
+    return result;
+}
+std::string render_todos() {
+    std::istringstream stream(fetch_todos());
+
+    std::string todo;
+    std::string html;
+
+    while (std::getline(stream, todo)) {
+        html += "<li>" + escape_html(todo) + "</li>\n";
+    }
+
+    return html;
+}
 int main() {
     if (image_expired()) {
         if (!download_image()) {
@@ -52,25 +89,59 @@ int main() {
     httplib::Server svr;
     svr.Get("/", [](const httplib::Request& req,
                     httplib::Response& res) {
-        res.set_content(R"(
+
+        std::string html = R"(
             <html>
                 <body>
                     <h1>Todo App</h1>
                     <img src="/image" width="500">
-                    <div>
-                        <input type="text" maxlength="140"
-                            placeholder="Enter a todo">
-                        <button type="button">Send</button>
-                    </div>
-                    
+
+                <form action="/todos" method="post">
+                    <input type="text" name="content"
+                        maxlength="140"
+                        placeholder="Enter a todo" required>
+                    <button type="submit">Send</button>
+                </form>
+
                     <ul>
-                        <li>Learn Kubernetes</li>
-                        <li>Complete exercises</li>
-                        <li>Read a book</li>
+        )";
+
+        html += render_todos();
+
+        html += R"(
                     </ul>
                 </body>
             </html>
-        )", "text/html");
+        )";
+
+        res.set_content(html, "text/html");
+    });
+    svr.Post("/todos", [](const httplib::Request& req,
+                        httplib::Response& res) {
+        if (!req.has_param("content")) {
+            res.status = 400;
+            return;
+        }
+
+        std::string todo = req.get_param_value("content");
+
+        httplib::Client cli("todo-backend-svc", 2345);
+
+        auto result = cli.Post("/todos", todo, "text/plain");
+        if (!result) {
+            res.status = 503;
+            res.set_content("Backend unavailable", "text/plain");
+            return;
+        }
+
+        if (result->status != 201) {
+            res.status = result->status;
+            res.set_content(result->body, "text/plain");
+            return;
+        }
+        res.set_redirect("/", 303);
+        
+
     });
     svr.Get("/image", [](const httplib::Request& req,
                         httplib::Response& res) {

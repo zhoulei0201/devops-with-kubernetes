@@ -156,3 +156,13 @@ Docker Image: zhoulei40/todo-app:1.12.1
 Docker Image: zhoulei40/todo-app:1.13
 
 瀏覽器開啟：http://localhost:8081/
+
+## Exercise 2.2 — The project, step 8
+
+- 使用 cpp-httplib Client 與 Todo Backend 通訊。
+- 使用 Server-side Rendering 動態產生 Todo List。
+- 支援 HTML Form 提交資料。
+- 使用 Post/Redirect/Get 設計模式。
+- 保留 Persistent Volume 圖片快取功能。
+
+Docker Image: zhoulei40/todo-app:2.2

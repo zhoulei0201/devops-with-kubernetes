@@ -29,3 +29,5 @@ University of Helsinki - DevOps with Kubernetes
 - [1.13](https://github.com/zhoulei0201/devops-with-kubernetes/tree/1.13/todo_app) - Todo UI
 
 - [2.1](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.1) - Connecting pods
+
+- [2.2](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.2) - The project, step 8
