@@ -75,3 +75,11 @@ Reader Image: zhoulei40/log-output:2.1
 - 將 Deployment 和 Service 移至 exercises Namespace。
 - 透過 Service Name 與 Ping-pong 通訊。
 - 使用 kubens 管理預設 Namespace。
+
+## Exercise 2.5 - Documentation and ConfigMaps
+
+- Created a ConfigMap for Log Output.
+- Mounted information.txt as a ConfigMap volume.
+- Injected MESSAGE using configMapKeyRef.
+- Updated reader.py to display both configuration values.
+- Reader image: zhoulei40/log-output:2.5.2
