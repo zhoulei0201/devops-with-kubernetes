@@ -175,3 +175,13 @@ Docker Image: zhoulei40/todo-app:2.2
 - 使用 Retain 保留原本的儲存資料。
 - 透過 volumeName 將新 PVC 綁定至原本的 PV。
 - 驗證圖片快取與 Todo 功能正常運作。
+
+## Exercise 2.6 - The project, step 10
+
+- Removed hard-coded application configurations.
+- Created ConfigMaps for Todo App and Todo Backend.
+- Injected environment variables using envFrom.
+- Updated C++ applications to read configurations at runtime.
+- Verified configuration changes without rebuilding images.
+- Frontend image: zhoulei40/todo-app:2.6
+- Backend image: zhoulei40/todo-backend:2.6

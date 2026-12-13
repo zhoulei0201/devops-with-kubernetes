@@ -15,6 +15,9 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: zhoulei40/todo-backend:2.2
+          image: zhoulei40/todo-backend:2.6
+          envFrom:
+            - configMapRef:
+                name: todo-backend-config
           ports:
             - containerPort: 3000

@@ -37,3 +37,5 @@ University of Helsinki - DevOps with Kubernetes
 - [2.4](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.4) - The project, step 9
 
 - [2.5](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.5) - Documentation and ConfigMaps
+
+- [2.6](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.6) - The project, step 10
