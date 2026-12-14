@@ -15,4 +15,12 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: zhoulei40/ping-pong:2.1.1
+          image: zhoulei40/ping-pong:2.7.1
+          env:
+            - name: POSTGRES_HOST
+              value: ping-pong-db-svc
+          envFrom:
+            - configMapRef:
+                name: ping-pong-db-config
+            - secretRef:
+                name: ping-pong-db-secret
