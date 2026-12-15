@@ -16,3 +16,11 @@ Docker Image: zhoulei40/todo-backend:2.2
 - 將 Deployment 和 Service 移至 project Namespace。
 - 保留原本的 HTTP API 與 Docker Image。
 - 維持 Todo App 與 Backend 的內部 HTTP 通訊。
+
+## Exercise 2.8
+
+- Deploy PostgreSQL as a StatefulSet with one replica.
+- Use a Headless Service and persistent storage.
+- Configure database access using ConfigMap and Secret.
+- Store todos in PostgreSQL using libpq.
+- Use parameterized SQL queries and RAII.

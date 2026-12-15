@@ -2,7 +2,7 @@ FROM debian:bookworm-slim AS builder
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    g++ cmake make && \
+    g++ cmake make libpq-dev && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -17,7 +17,7 @@ FROM debian:bookworm-slim
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    libstdc++6 && \
+    libstdc++6 libpq5 && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

@@ -15,9 +15,16 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: zhoulei40/todo-backend:2.6
+          image: zhoulei40/todo-backend:2.8
+          env:
+            - name: POSTGRES_HOST
+              value: todo-db-svc
           envFrom:
             - configMapRef:
                 name: todo-backend-config
+            - configMapRef:
+                name: todo-db-config
+            - secretRef:
+                name: todo-db-secret
           ports:
             - containerPort: 3000
