@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: random-todo
+  namespace: project
+spec:
+  schedule: "0 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: random-todo
+              image: curlimages/curl:8.12.1
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -e
+
+                  for attempt in 1 2 3 4 5; do
+                    url=$(curl -fsS --max-time 20 \
+                      -A "DevOps-course-todo/1.0 (https://github.com/zhoulei0201/devops-with-kubernetes)" \
+                      -o /dev/null \
+                      -w '%{redirect_url}' \
+                      https://en.wikipedia.org/wiki/Special:Random)
+
+                    case "$url" in
+                      https://en.wikipedia.org/wiki/*)
+                        todo="Read $url"
+                        if [ "$(printf '%s' "$todo" | wc -c)" -le "$TODO_MAX_LENGTH" ]; then
+                          curl -fsS --max-time 20 \
+                            -X POST \
+                            -H "Content-Type: text/plain" \
+                            --data-binary "$todo" \
+                            http://todo-backend-svc:2345/todos
+
+                          echo
+                          echo "Created: $todo"
+                          exit 0
+                        fi
+                        ;;
+                    esac
+                  done
+
+                  echo "No suitable article found"
+                  exit 1
+              envFrom:
+                - configMapRef:
+                    name: todo-backend-config

@@ -43,3 +43,5 @@ University of Helsinki - DevOps with Kubernetes
 - [2.7](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.7) - Stateful applications
 
 - [2.8](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.8) - The project, step 11
+
+- [2.9](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.9) - The project, step 12

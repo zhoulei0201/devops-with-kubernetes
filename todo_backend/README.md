@@ -24,3 +24,10 @@ Docker Image: zhoulei40/todo-backend:2.2
 - Configure database access using ConfigMap and Secret.
 - Store todos in PostgreSQL using libpq.
 - Use parameterized SQL queries and RAII.
+
+## Exercise 2.9
+
+- Create a CronJob that runs every hour.
+- Retrieve a random Wikipedia article using HTTP redirect.
+- Create a new todo through the backend API.
+- Store the generated todo in PostgreSQL.
