@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: zhoulei40/todo-backend:2.8
+          image: zhoulei40/todo-backend:2.10
           env:
             - name: POSTGRES_HOST
               value: todo-db-svc

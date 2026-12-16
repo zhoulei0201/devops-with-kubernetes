@@ -162,11 +162,21 @@ int main() {
     svr.Post("/todos", [max_length](const httplib::Request& req,
                                httplib::Response& res) {
         std::string todo = req.body;
-
+        std::cout << "[INFO] Received todo: "
+          << todo
+          << " length=" << todo.size()
+          << std::endl;
         if (todo.empty() ||
             todo.size() > static_cast<size_t>(max_length) ||
             todo.find_first_of("\r\n") != std::string::npos ||
             todo.find('\0') != std::string::npos) {
+
+            std::cerr << "[WARN] Rejected todo: "
+                    << todo
+                    << " length=" << todo.size()
+                    << " status=400"
+                    << std::endl;
+
             res.status = 400;
             res.set_content("Invalid todo", "text/plain");
             return;
@@ -174,13 +184,26 @@ int main() {
 
         try {
             add_todo(todo);
+
+            std::cout << "[INFO] Todo created: "
+                    << todo
+                    << " status=201"
+                    << std::endl;
+
             res.status = 201;
             res.set_content("Todo created", "text/plain");
-        } catch (const std::exception&) {
+
+        } catch (const std::exception& e) {
+
+            std::cerr << "[ERROR] Database operation failed: "
+                    << e.what()
+                    << " status=503"
+                    << std::endl;
+
             res.status = 503;
             res.set_content("Database unavailable", "text/plain");
         }
-    });
+});
 
     std::cout << "Todo backend started on port "<< port 
           << std::endl;
