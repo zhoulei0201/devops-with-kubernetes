@@ -49,3 +49,5 @@ University of Helsinki - DevOps with Kubernetes
 - [2.10](https://github.com/zhoulei0201/devops-with-kubernetes/tree/2.10) - The project, step 13
 
 - [3.2](https://github.com/zhoulei0201/devops-with-kubernetes/tree/3.2) - Back to Ingress
+
+- [3.3](https://github.com/zhoulei0201/devops-with-kubernetes/tree/3.3) - To the Gateway
