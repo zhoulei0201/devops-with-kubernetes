@@ -57,13 +57,13 @@ def wait_for_db():
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
-        if self.path == "/pingpong":
+        if self.path == "/":
             count = increment_counter()
             body = f"pong {count}\n"
 
         elif self.path == "/pings":
             body = str(get_counter())
-        elif self.path == "/":
+        elif self.path == "/healthz":
             body = "OK"
 
         else:

@@ -51,3 +51,5 @@ University of Helsinki - DevOps with Kubernetes
 - [3.2](https://github.com/zhoulei0201/devops-with-kubernetes/tree/3.2) - Back to Ingress
 
 - [3.3](https://github.com/zhoulei0201/devops-with-kubernetes/tree/3.3) - To the Gateway
+
+- [3.4](https://github.com/zhoulei0201/devops-with-kubernetes/tree/3.4) - Rewritten routing
