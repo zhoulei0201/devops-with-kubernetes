@@ -63,6 +63,8 @@ class Handler(BaseHTTPRequestHandler):
 
         elif self.path == "/pings":
             body = str(get_counter())
+        elif self.path == "/":
+            body = "OK"
 
         else:
             self.send_error(404)

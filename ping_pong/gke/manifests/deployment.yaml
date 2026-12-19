@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: zhoulei40/ping-pong:3.1
+          image: zhoulei40/ping-pong:3.2
           env:
             - name: POSTGRES_HOST
               value: ping-pong-db-svc
