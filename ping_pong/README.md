@@ -43,3 +43,5 @@ Docker Image: zhoulei40/ping-pong:2.1.1
 - 將 Deployment 和 Service 移至 exercises Namespace。
 - 保留原本的 HTTP API。
 - 支援跨 Namespace 的 Service DNS 通訊。
+
+- [Exercise 3.1：Pingpong GKE](https://github.com/zhoulei0201/devops-with-kubernetes/releases/tag/3.1)
