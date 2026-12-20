@@ -1,0 +1,53 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: project
+
+resources:
+  # Frontend
+  - todo_app/manifests/deployment.yaml
+  - todo_app/manifests/service.yaml
+  - todo_app/manifests/configmap.yaml
+  - todo_app/storage/todo-pvc.yaml
+
+  # Backend
+  - todo_backend/manifests/deployment.yaml
+  - todo_backend/manifests/service.yaml
+  - todo_backend/manifests/configmap.yaml
+  - todo_backend/manifests/cronjob.yaml
+
+  # Database
+  - todo_backend/database/statefulset.yaml
+  - todo_backend/database/service.yaml
+  - todo_backend/database/configmap.yaml
+patches:
+  - target:
+      kind: PersistentVolumeClaim
+      name: todo-claim
+    patch: |-
+      - op: remove
+        path: /spec/storageClassName
+      - op: remove
+        path: /spec/volumeName
+  - target:
+      kind: StatefulSet
+      name: todo-db
+    patch: |-
+      - op: remove
+        path: /spec/volumeClaimTemplates/0/spec/storageClassName
+  - target:
+      kind: Service
+      name: todo-app-svc
+    patch: |-
+      - op: replace
+        path: /spec/type
+        value: LoadBalancer
+      - op: replace
+        path: /spec/ports/0/port
+        value: 80
+images:
+  - name: zhoulei40/todo-app
+    newTag: "3.5"
+
+  - name: zhoulei40/todo-backend
+    newTag: "3.5"
