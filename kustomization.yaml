@@ -45,6 +45,14 @@ patches:
       - op: replace
         path: /spec/ports/0/port
         value: 80
+  - target:
+      kind: Deployment
+      name: todo-app
+    patch: |-
+      - op: add
+        path: /spec/strategy
+        value:
+          type: Recreate
 images:
   - name: zhoulei40/todo-app
     newTag: "3.5"

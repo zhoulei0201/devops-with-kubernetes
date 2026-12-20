@@ -1,0 +1,85 @@
+name: Deploy Todo Application
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'todo_app/**'
+      - 'todo_backend/**'
+      - 'kustomization.yaml'
+      - '.github/workflows/todo.yaml'
+
+permissions:
+  contents: read
+  id-token: write
+env:
+  GKE_CLUSTER: dwk-cluster
+  GKE_ZONE: asia-east1-b
+  REGISTRY: asia-east1-docker.pkg.dev
+  REPOSITORY: my-repository
+  FRONTEND_IMAGE: todo-app
+  BACKEND_IMAGE: todo-backend
+  NAMESPACE: project
+  BRANCH: ${{ github.ref_name }}
+jobs:
+  build-publish-deploy:
+    name: Build, Publish and Deploy Todo
+    runs-on: ubuntu-latest
+    environment: GKE_PROJECT
+
+    env:
+      PROJECT_ID: ${{ secrets.GKE_PROJECT }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: "${{ secrets.WORKLOAD_IDENTITY_PROVIDER }}"
+          service_account: "${{ secrets.SERVICE_ACCOUNT }}"
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Use gcloud CLI
+        run: gcloud info
+
+      - name: Configure Docker
+        run: gcloud --quiet auth configure-docker "$REGISTRY"
+
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: '${{ env.GKE_CLUSTER }}'
+          project_id: '${{ env.PROJECT_ID }}'
+          location: '${{ env.GKE_ZONE }}'
+      - name: Form image names
+        run: |
+          echo "FRONTEND_TAG=$REGISTRY/$PROJECT_ID/$REPOSITORY/$FRONTEND_IMAGE:$BRANCH-$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "BACKEND_TAG=$REGISTRY/$PROJECT_ID/$REPOSITORY/$BACKEND_IMAGE:$BRANCH-$GITHUB_SHA" >> "$GITHUB_ENV"
+      - name: Build frontend
+        run: docker build -t "$FRONTEND_TAG" ./todo_app
+
+      - name: Build backend
+        run: docker build -t "$BACKEND_TAG" ./todo_backend
+      - name: Publish frontend
+        run: docker push "$FRONTEND_TAG"
+
+      - name: Publish backend
+        run: docker push "$BACKEND_TAG"
+      - name: Set up Kustomize
+        uses: imranismail/setup-kustomize@v3
+      - name: Update image versions
+        run: |
+          kustomize edit set image zhoulei40/todo-app="$FRONTEND_TAG"
+          kustomize edit set image zhoulei40/todo-backend="$BACKEND_TAG"
+      - name: Deploy to GKE
+        run: |
+          kustomize build . | kubectl apply -n "$NAMESPACE" -f -
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/todo-app -n "$NAMESPACE" --timeout=300s
+          kubectl rollout status deployment/todo-backend -n "$NAMESPACE" --timeout=300s
+          kubectl get services -n "$NAMESPACE" -o wide
