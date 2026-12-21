@@ -1,0 +1,9 @@
+name: Todo branch cleanup
+on: delete
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  cleanup:
+    if: github.event.ref_type == 'branch' && github.event.ref != 'main'
+    uses: zhoulei0201/devops-with-kubernetes/.github/workflows/todo-deploy.yaml@main

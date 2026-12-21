@@ -1,0 +1,119 @@
+name: Todo GKE
+on: workflow_call
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: todo-gke-${{ github.event_name == 'delete' && github.event.ref || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: GKE_PROJECT
+    env:
+      PROJECT: ${{ secrets.GKE_PROJECT }}
+      BRANCH: ${{ github.event_name == 'delete' && github.event.ref || github.ref_name }}
+      REGISTRY: asia-east1-docker.pkg.dev
+    steps:
+      - name: Select environment
+        shell: bash
+        run: |
+          set -eu
+          [[ "$PROJECT" == dwk-gke-518210 ]]
+          [[ "$BRANCH" =~ ^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$ ]]
+          if [[ "$BRANCH" == main ]]; then
+            [[ "$GITHUB_EVENT_NAME" == push ]]
+            ns=project
+          else
+            hash=$(printf %s "$BRANCH" | sha256sum | cut -c1-10)
+            ns="todo-${BRANCH:0:45}-$hash"
+          fi
+          echo "NS=$ns" >> "$GITHUB_ENV"
+          echo "$BRANCH -> $ns"
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          path: deploy
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        if: github.event_name == 'push'
+        with:
+          ref: ${{ github.sha }}
+          path: source
+          persist-credentials: false
+      - name: Build both images
+        if: github.event_name == 'push'
+        run: |
+          base="$REGISTRY/$PROJECT/my-repository"
+          docker build -t "$base/todo-app:$GITHUB_SHA" source/todo_app
+          docker build -t "$base/todo-backend:$GITHUB_SHA" source/todo_backend
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: dwk-cluster
+          project_id: ${{ env.PROJECT }}
+          location: asia-east1-b
+      - name: Check namespace ownership and handle deletion
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$NS" == project ]]; then
+            [[ "$GITHUB_EVENT_NAME" == push ]]
+            kubectl get secret todo-db-secret -n project -o name
+            exit 0
+          fi
+          [[ "$NS" == todo-* ]]
+          # Skip stale events if a branch was deleted or recreated.
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH")
+          case "$GITHUB_EVENT_NAME:$status" in
+            delete:404|push:200) ;;
+            delete:200) echo "Branch exists again, skipping deletion"; exit 0 ;;
+            *) echo "Unexpected branch status $status"; exit 1 ;;
+          esac
+          owner="$GITHUB_REPOSITORY:$BRANCH"
+          existing=$(kubectl get ns "$NS" --ignore-not-found -o name)
+          if [[ -z "$existing" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == delete ]]; then exit 0; fi
+            kubectl create namespace "$NS" --dry-run=client -o json |
+              jq --arg owner "$owner" '.metadata.annotations={"dwk-owner":$owner}' |
+              kubectl create -f -
+          fi
+          actual=$(kubectl get ns "$NS" -o jsonpath='{.metadata.annotations.dwk-owner}')
+          [[ "$actual" == "$owner" ]] || { echo "Unmanaged namespace"; exit 1; }
+          if [[ "$GITHUB_EVENT_NAME" == delete ]]; then
+            kubectl delete namespace "$NS" --timeout=10m
+            exit 0
+          fi
+          secret=$(kubectl get secret todo-db-secret -n "$NS" --ignore-not-found -o name)
+          if [[ -z "$secret" ]]; then
+            pvc=$(kubectl get pvc postgres-data-todo-db-0 -n "$NS" --ignore-not-found -o name)
+            [[ -z "$pvc" ]] || { echo "Missing database secret for existing disk"; exit 1; }
+            openssl rand -hex 24 | tr -d '\n' | kubectl create secret generic todo-db-secret -n "$NS" --from-file=POSTGRES_PASSWORD=/dev/stdin
+          fi
+      - uses: imranismail/setup-kustomize@v3
+        if: github.event_name == 'push'
+      - name: Publish and deploy
+        if: github.event_name == 'push'
+        shell: bash
+        working-directory: deploy
+        run: |
+          set -euo pipefail
+          gcloud --quiet auth configure-docker "$REGISTRY"
+          kustomize edit set namespace "$NS"
+          for app in todo-app todo-backend; do
+            image="$REGISTRY/$PROJECT/my-repository/$app:$GITHUB_SHA"
+            docker push "$image"
+            kustomize edit set image "zhoulei40/$app=$image"
+          done
+          kustomize build . | kubectl apply -n "$NS" -f -
+          for app in todo-app todo-backend; do
+            kubectl rollout status "deployment/$app" -n "$NS" --timeout=5m
+          done
+          kubectl get svc -n "$NS"
