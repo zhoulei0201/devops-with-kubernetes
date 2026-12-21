@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 30
     environment: GKE_PROJECT
     env:
-      PROJECT: ${{ secrets.GKE_PROJECT }}
+      PROJECT: dwk-gke-518210
       BRANCH: ${{ github.event_name == 'delete' && github.event.ref || github.ref_name }}
       REGISTRY: asia-east1-docker.pkg.dev
     steps:
